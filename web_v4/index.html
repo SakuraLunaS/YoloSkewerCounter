@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>烧烤签子计数 · V4 网页前端</title>
+<style>
+  :root { color-scheme: dark; --navy: #1f3864; --blue: #2563eb; --amber: #d97706;
+          --green: #16a34a; --panel: #1b1e24; --line: #2c313a; --muted: #9aa3b0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #14161a; color: #e8eaed;
+         font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+  header { padding: 10px 14px; background: linear-gradient(120deg, #152947, var(--navy));
+           display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+  header h1 span { font-size: 11.5px; font-weight: 400; color: #b9c6e4; margin-left: 6px; }
+  #apiState { margin-left: auto; font-size: 12px; padding: 4px 11px; border-radius: 999px;
+              border: 1px solid #3a4a6b; color: #b9c6e4; background: rgba(255,255,255,.06);
+              max-width: 100%; }
+  #apiState.ok { border-color: var(--green); color: #9be6b3; }
+  #apiState.bad { border-color: #b91c1c; color: #fca5a5; }
+  @media (max-width: 560px) {
+    header { flex-direction: column; align-items: stretch; gap: 6px; }
+    header h1 { font-size: 15.5px; }
+    header h1 span { display: block; margin: 2px 0 0; }
+    #apiState { margin-left: 0; align-self: flex-start; }
+  }
+  main { padding: 10px 12px 26px; max-width: 720px; margin: 0 auto; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  button { font: inherit; font-size: 15px; padding: 10px 14px; border: 0; border-radius: 8px;
+           background: var(--blue); color: #fff; transition: filter .15s; }
+  button:hover:not(:disabled) { filter: brightness(1.12); }
+  button:disabled { background: #444c59; color: #9aa3b0; }
+  button.ghost { background: #333a45; }
+  button.go { background: var(--amber); }
+  #stage { position: relative; width: 100%; background: #000; border-radius: 10px; overflow: hidden;
+           border: 1px solid var(--line); }
+  #video, #preview { display: block; width: 100%; touch-action: none; }
+  #preview { display: none; }
+  #empty { padding: 46px 16px; text-align: center; color: var(--muted); font-size: 13px;
+           line-height: 1.9; }
+  .hint { font-size: 13px; color: var(--muted); margin: 6px 2px; line-height: 1.6; }
+  #msg { font-size: 14px; color: #ff8a80; min-height: 20px; margin: 4px 2px; }
+  #result { margin-top: 10px; display: none; background: var(--panel); border: 1px solid var(--line);
+            border-radius: 10px; padding: 12px; }
+  #banner { font-size: 20px; font-weight: 700; color: #ffd54f; margin: 0 0 4px; }
+  #meta { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  #out { width: 100%; border-radius: 8px; display: none; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>烧烤签子计数<span>V4 网页前端 · 纯 JavaScript，依赖后端计数 API</span></h1>
+  <div id="apiState">API 连接中…</div>
+</header>
+<main>
+  <div class="bar">
+    <button id="btnCam">打开摄像头</button>
+    <button id="btnShot" class="go" disabled>拍照</button>
+    <button id="btnFile" class="ghost">选择照片</button>
+    <input id="file" type="file" accept="image/*">
+  </div>
+  <div id="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="preview"></canvas>
+    <div id="empty">拍照或选图后，用手指沿签子区域画一圈<br>不画圈则按整张图计数</div>
+  </div>
+  <div class="bar">
+    <button id="btnClear" class="ghost" disabled>清除圈选</button>
+    <button id="btnCount" class="go" disabled>开始计数</button>
+    <button id="btnRedo" class="ghost" disabled>重拍 / 换图</button>
+  </div>
+  <div class="hint" id="tip">单价：-- 元/根 · 通过后端 API（GET /api/info、POST /api/count）获取</div>
+  <div id="msg"></div>
+  <div id="result">
+    <div id="banner"></div>
+    <div id="meta"></div>
+    <img id="out" alt="计数标注结果">
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
